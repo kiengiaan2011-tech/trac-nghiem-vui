@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lớp Học Vui Nhộn - Phiên Bản Mới</title>
+    <style>
+        :root {
+            --primary-color: #007bff; /* Màu xanh dương chủ đạo */
+            --secondary-color: #ffc107; /* Màu vàng cam */
+            --bg-color: #eef2f3;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            width: 95%;
+            max-width: 700px;
+            text-align: center;
+            border-top: 5px solid var(--primary-color);
+        }
+
+        h1 { color: var(--primary-color); margin-bottom: 20px; }
+        
+        .input-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        input, select {
+            width: 100%; padding: 12px; border: 1px solid #ccc;
+            border-radius: 8px; font-size: 16px; box-sizing: border-box;
+        }
+
+        button {
+            background-color: var(--primary-color); color: white;
+            border: none; padding: 15px 30px; font-size: 18px;
+            border-radius: 30px; cursor: pointer; transition: 0.3s;
+            margin-top: 15px; width: 100%; font-weight: bold;
+        }
+        button:hover { background-color: #0056b3; transform: translateY(-2px); }
+
+        .hidden { display: none; }
+
+        /* Quiz UI */
+        .question-header { display: flex; justify-content: space-between; margin-bottom: 15px; font-weight: bold; color: #666; }
+        .question-box {
+            font-size: 1.3em; margin-bottom: 25px; font-weight: 600;
+            color: #2c3e50; padding: 20px; background: #f8f9fa; border-radius: 10px;
+        }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .option-btn {
+            background-color: #fff; color: var(--text-color);
+            border: 2px solid #e0e0e0; padding: 15px; border-radius: 10px;
+            font-size: 16px; transition: 0.2s;
+        }
+        .option-btn:hover { background-color: #e3f2fd; border-color: var(--primary-color); }
+
+        /* Certificate */
+        #certificate {
+            border: 10px double var(--secondary-color); padding: 30px;
+            margin-top: 20px; background: #fffbe6; position: relative;
+        }
+        #certificate h2 {
+            font-family: 'Times New Roman', serif; color: #d35400;
+            font-size: 2.5em; text-transform: uppercase; margin: 0;
+        }
+        .cert-info { font-size: 1.2em; margin: 10px 0; }
+        .cert-name {
+            font-size: 2em; font-weight: bold; color: #2c3e50;
+            margin: 10px 0; font-family: 'Times New Roman', serif;
+            border-bottom: 2px solid #333; display: inline-block; padding: 0 20px;
+        }
+        .score-text { font-size: 2em; color: red; font-weight: bold; }
+        .pass-msg { color: green; font-weight: bold; font-size: 1.2em; }
+        .fail-msg { color: red; font-weight: bold; font-size: 1.2em; margin-top: 20px; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- MÀN HÌNH ĐĂNG NHẬP -->
+    <div id="login-screen">
+        <h1>🎓 Lớp Học Vui Nhộn</h1>
+        <div class="input-group">
+            <label>Họ và tên học sinh:</label>
+            <input type="text" id="studentName" placeholder="Nhập họ tên...">
+        </div>
+        <div class="input-group">
+            <label>Lớp:</label>
+            <input type="text" id="studentClass" placeholder="Ví dụ: 6A1...">
+        </div>
+        <div class="input-group">
+            <label>Chọn Khối:</label>
+            <select id="gradeSelect">
+                <option value="6">Khối 6</option>
+                <option value="7">Khối 7</option>
+                <option value="8">Khối 8</option>
+                <option value="9">Khối 9</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>Chọn Môn thi:</label>
+            <select id="subjectSelect">
+                <option value="Toán">Toán Học</option>
+                <option value="Ngữ Văn">Ngữ Văn</option>
+                <option value="KHTN">Khoa Học Tự Nhiên</option>
+                <option value="Lịch Sử-Địa Lí">Lịch Sử - Địa Lí</option>
+                <option value="Tin Học">Tin Học</option>
+                <option value="STEM">Kiến thức STEM</option>
+            </select>
+        </div>
+        <button onclick="startGame()">Bắt Đầu Làm Bài</button>
+    </div>
+
+    <!-- MÀN HÌNH CÂU HỎI -->
+    <div id="quiz-screen" class="hidden">
+        <div class="question-header">
+            <span id="quiz-subject">Môn: Toán</span>
+            <span>Điểm: <span id="current-score">0</span></span>
+        </div>
+        <div class="question-box" id="question-text">Câu hỏi ở đây...</div>
+        <div class="options-grid" id="options-container"></div>
+        <p style="margin-top: 20px; color: #777;">Câu <span id="current-q-num">1</span> / 10</p>
+    </div>
+
+    <!-- MÀN HÌNH KẾT QUẢ -->
+    <div id="result-screen" class="hidden">
+        <h1>KẾT QUẢ BÀI THI</h1>
+        <p>Tổng điểm của bạn:</p>
+        <div class="score-text"><span id="final-score">0</span>/100</div>
+
+        <!-- Giấy khen (Hiện nếu >= 50 điểm) -->
+        <div id="certificate" class="hidden">
+            <h2>GIẤY CHỨNG NHẬN</h2>
+            <p class="cert-info">Chúc mừng học sinh:</p>
+            <div class="cert-name" id="cert-student-name">Nguyễn Văn A</div>
+            <p class="cert-info">Lớp: <span id="cert-student-class">6A</span></p>
+            <p class="cert-info">Đã hoàn thành xuất sắc bài kiểm tra môn:</p>
+            <h3 id="cert-subject" style="font-size: 1.8em; color: var(--primary-color);">TOÁN HỌC</h3>
+            <p><i>Ngày cấp: <span id="cert-date"></span></i></p>
+            <div style="font-size: 2em;">⭐⭐⭐⭐⭐</div>
+        </div>
+
+        <div id="fail-msg" class="fail-msg hidden">
+            Rất tiếc! Bạn chưa đạt 50 điểm để nhận giấy chứng nhận.<br>Hãy ôn tập và thử lại nhé!
+        </div>
+
+        <button onclick="location.reload()">Làm Bài Khác</button>
+    </div>
+</div>
+
+<script>
+    // DỮ LIỆU CÂU HỎI ĐẦY ĐỦ (10 CÂU/MÔN)
+    const database = {
+        "6": {
+            "Toán": [
+                {q: "Tập hợp số tự nhiên khác 0 kí hiệu là?", options: ["N", "N*", "Z", "Q"], correct: 1},
+                {q: "Số La Mã XIX có giá trị là?", options: ["19", "21", "11", "9"], correct: 0},
+                {q: "Kết quả của 2³ (2 mũ 3) là?", options: ["6", "8", "9", "5"], correct: 1},
+                {q: "BCNN(4, 6) là bao nhiêu?", options: ["12", "24", "2", "10"], correct: 0},
+                {q: "Số nào là số nguyên tố?", options: ["4", "10", "13", "15"], correct: 2},
+                {q: "Hình lục giác đều có mấy cạnh?", options: ["4", "5", "6", "8"], correct: 2},
+                {q: "Phép tính 3.4 - 2 bằng?", options: ["10", "6", "5", "2"], correct: 0},
+                {q: "Số đối của -5 là?", options: ["5", "-5", "0", "1/5"], correct: 0},
+                {q: "Hình vuông có mấy trục đối xứng?", options: ["1", "2", "3", "4"], correct: 3},
+                {q: "Góc bẹt có số đo bằng?", options: ["90 độ", "180 độ", "60 độ", "360 độ"], correct: 1}
+            ],
+            "Ngữ Văn": [
+                {q: "Thánh Gióng nhổ loại cây gì để đánh giặc?", options: ["Tre", "Trúc", "Cau", "Mít"], correct: 0},
+                {q: "Truyện 'Sơn Tinh, Thủy Tinh' giải thích hiện tượng gì?", options: ["Hạn hán", "Lũ lụt", "Động đất", "Núi lửa"], correct: 1},
+                {q: "Từ 'Xinh xắn' là từ loại gì?", options: ["Từ đơn", "Từ ghép", "Từ láy", "Đại từ"], correct: 2},
+                {q: "Nhân vật chính trong 'Dế Mèn phiêu lưu ký'?", options: ["Dế Trũi", "Dế Choắt", "Dế Mèn", "Xiến Tóc"], correct: 2},
+                {q: "Thạch Sanh quê ở đâu?", options: ["Gốc đa", "Gốc mít", "Cây cau", "Bụi tre"], correct: 0},
+                {q: "Truyện cổ tích thường có kết thúc như thế nào?", options: ["Bi thảm", "Có hậu", "Mở", "Buồn"], correct: 1},
+                {q: "Biện pháp: 'Người cha mái tóc bạc'?", options: ["So sánh", "Ẩn dụ", "Nhân hóa", "Liệt kê"], correct: 1},
+                {q: "Sự tích Hồ Gươm gắn với vua nào?", options: ["Lê Lợi", "Ngô Quyền", "Lý Thái Tổ", "Trần Hưng Đạo"], correct: 0},
+                {q: "Danh từ chỉ đơn vị là?", options: ["Cái, con, chiếc", "Chạy, nhảy", "Đẹp, xấu", "Tôi, ta"], correct: 0},
+                {q: "Văn bản 'Ếch ngồi đáy giếng' khuyên ta điều gì?", options: ["Nên kiêu ngạo", "Phải khiêm tốn, học hỏi", "Sống khép kín", "Không cần học"], correct: 1}
+            ],
+            "KHTN": [
+                {q: "Đơn vị đo độ dài chuẩn là?", options: ["Kilogam", "Mét", "Lít", "Giây"], correct: 1},
+                {q: "Dụng cụ để đo nhiệt độ?", options: ["Cân", "Thước", "Nhiệt kế", "Đồng hồ"], correct: 2},
+                {q: "Kí hiệu hóa học của Oxy là?", options: ["H", "O", "N", "C"], correct: 1},
+                {q: "Nước sôi ở bao nhiêu độ C (áp suất thường)?", options: ["90", "100", "80", "110"], correct: 1},
+                {q: "Tế bào là đơn vị cơ sở của?", options: ["Sự sống", "Vật chất", "Đất đá", "Không khí"], correct: 0},
+                {q: "Sao Hỏa còn được gọi là?", options: ["Hành tinh Xanh", "Hành tinh Đỏ", "Sao Mai", "Sao Hôm"], correct: 1},
+                {q: "Động vật nào là động vật không xương sống?", options: ["Chó", "Mèo", "Giun đất", "Cá chép"], correct: 2},
+                {q: "Lực là gì?", options: ["Sự đẩy hoặc kéo", "Sự di chuyển", "Sự nóng lên", "Sự rơi"], correct: 0},
+                {q: "Năng lượng mặt trời là?", options: ["Năng lượng hóa thạch", "Năng lượng tái tạo", "Năng lượng hạt nhân", "Năng lượng bẩn"], correct: 1},
+                {q: "Chất ở thể lỏng có hình dạng?", options: ["Xác định", "Hình dạng của bình chứa", "Hình cầu", "Hình vuông"], correct: 1}
+            ],
+            "Lịch Sử-Địa Lí": [
+                {q: "Trái Đất có hình gì?", options: ["Hình tròn", "Hình cầu", "Hình vuông", "Hình đĩa"], correct: 1},
+                {q: "Ai là người dẹp loạn 12 sứ quân?", options: ["Đinh Bộ Lĩnh", "Lê Hoàn", "Ngô Quyền", "Lý Công Uẩn"], correct: 0},
+                {q: "Kinh tuyến gốc đi qua đài thiên văn nào?", options: ["Paris", "Greenwich", "Tokyo", "New York"], correct: 1},
+                {q: "Nhà nước đầu tiên của nước ta tên là gì?", options: ["Văn Lang", "Âu Lạc", "Đại Việt", "Vạn Xuân"], correct: 0},
+                {q: "Kim tự tháp là công trình của nước nào?", options: ["Trung Quốc", "Ấn Độ", "Ai Cập", "Hy Lạp"], correct: 2},
+                {q: "Bản đồ là hình vẽ thu nhỏ của?", options: ["Một ngôi nhà", "Một khu vực hay toàn bộ bề mặt Trái Đất", "Một con đường", "Một cái cây"], correct: 1},
+                {q: "Chiến thắng Bạch Đằng năm nào?", options: ["938", "931", "981", "1010"], correct: 0},
+                {q: "Sông dài nhất thế giới là?", options: ["Sông Hồng", "Sông Nile", "Sông Amazon", "Sông Mê Kông"], correct: 1},
+                {q: "Đông Nam Á chịu ảnh hưởng của gió nào?", options: ["Gió mùa", "Gió Tây ôn đới", "Gió Tín phong", "Gió Đông cực"], correct: 0},
+                {q: "Người tối cổ sống theo?", options: ["Bầy đàn", "Thị tộc", "Bộ lạc", "Gia đình"], correct: 0}
+            ],
+            "Tin Học": [
+                {q: "Thông tin là gì?", options: ["Văn bản", "Hình ảnh", "Những gì mang lại hiểu biết", "Âm thanh"], correct: 2},
+                {q: "Một byte bằng bao nhiêu bit?", options: ["8", "10", "2", "16"], correct: 0},
+                {q: "WWW là viết tắt của?", options: ["World Wide Web", "Web World Wide", "Wide World Web", "World Web"], correct: 0},
+                {q: "Thiết bị nào là thiết bị Vào?", options: ["Màn hình", "Loa", "Bàn phím", "Máy in"], correct: 2},
+                {q: "Internet là mạng gì?", options: ["Mạng cục bộ", "Mạng diện rộng toàn cầu", "Mạng nội bộ", "Mạng gia đình"], correct: 1},
+                {q: "Phím Caps Lock dùng để làm gì?", options: ["Xóa kí tự", "Viết hoa", "Xuống dòng", "Cách dòng"], correct: 1},
+                {q: "Thư mục mẹ là gì?", options: ["Thư mục chứa thư mục con", "Thư mục rỗng", "Tệp tin", "Ổ đĩa"], correct: 0},
+                {q: "Google Chrome là gì?", options: ["Hệ điều hành", "Trình duyệt web", "Phần mềm soạn thảo", "Trò chơi"], correct: 1},
+                {q: "Mật khẩu mạnh nên có?", options: ["Chỉ số", "Chỉ chữ", "Chữ hoa, thường, số và kí tự đặc biệt", "Tên của mình"], correct: 2},
+                {q: "Để lưu văn bản ta nhấn tổ hợp phím?", options: ["Ctrl+C", "Ctrl+V", "Ctrl+S", "Ctrl+P"], correct: 2}
+            ],
+            "STEM": [
+                {q: "STEM là viết tắt của?", options: ["Science, Tech, Eng, Math", "Study, Time, Eng, Map", "School, Team, Eat, Meat", "Không biết"], correct: 0},
+                {q: "Vật liệu nào dẫn điện?", options: ["Nhựa", "Gỗ khô", "Đồng", "Thủy tinh"], correct: 2},
+                {q: "Bánh xe giúp làm gì?", options: ["Tăng ma sát", "Giảm ma sát", "Làm đẹp", "Tăng trọng lượng"], correct: 1},
+                {q: "Pin cung cấp năng lượng gì?", options: ["Điện", "Gió", "Nước", "Nhiệt"], correct: 0},
+                {q: "Quy trình thiết kế kĩ thuật bắt đầu bằng?", options: ["Làm thử", "Xác định vấn đề", "Vẽ", "Bán hàng"], correct: 1},
+                {q: "Đèn LED có đặc điểm gì?", options: ["Tốn điện", "Tiết kiệm điện", "Nóng nhanh", "Dễ vỡ"], correct: 1},
+                {q: "Giấy quỳ tím dùng để thử gì?", options: ["Độ cứng", "Axit/Bazơ", "Độ mặn", "Độ ngọt"], correct: 1},
+                {q: "Nam châm hút vật liệu nào?", options: ["Nhôm", "Đồng", "Sắt", "Vàng"], correct: 2},
+                {q: "Cấu trúc cầu vòm giúp cây cầu?", options: ["Đẹp hơn", "Chịu lực tốt hơn", "Dài hơn", "Ngắn hơn"], correct: 1},
+                {q: "Tái chế rác thải nhựa giúp?", options: ["Bảo vệ môi trường", "Tăng rác thải", "Tốn tiền", "Làm bẩn nước"], correct: 0}
+            ]
+        },
+        "7": {
+            "Toán": [
+                {q: "Số hữu tỉ kí hiệu là?", options: ["Z", "Q", "I", "R"], correct: 1},
+                {q: "Tổng 3 góc trong tam giác bằng?", options: ["90 độ", "180 độ", "360 độ", "100 độ"], correct: 1},
+                {q: "Căn bậc hai số học của 49 là?", options: ["7", "-7", "49", "24.5"], correct: 0},
+                {q: "Hai góc đối đỉnh thì?", options: ["Bằng nhau", "Bù nhau", "Phụ nhau", "Kề nhau"], correct: 0},
+                {q: "|-10| bằng?", options: ["-10", "10", "0", "1"], correct: 1},
+                {q: "Tam giác cân có?", options: ["3 cạnh bằng nhau", "2 cạnh bằng nhau", "1 góc vuông", "3 góc nhọn"], correct: 1},
+                {q: "Số vô tỉ là số?", options: ["Số thập phân hữu hạn", "Số thập phân vô hạn tuần hoàn", "Số thập phân vô hạn không tuần hoàn", "Phân số"], correct: 2},
+                {q: "Nếu a // b và c vuông góc a thì?", options: ["c // b", "c trùng b", "c vuông góc b", "c cắt b"], correct: 2},
+                {q: "Biểu đồ đoạn thẳng dùng để?", options: ["So sánh", "Thể hiện sự thay đổi theo thời gian", "Tính tỉ lệ", "Đếm số lượng"], correct: 1},
+                {q: "Xác suất của biến cố chắc chắn là?", options: ["0", "0.5", "1", "100"], correct: 2}
+            ],
+            "Ngữ Văn": [
+                {q: "'Nam quốc sơn hà' là của ai?", options: ["Lý Thường Kiệt (tương truyền)", "Trần Hưng Đạo", "Nguyễn Trãi", "Quang Trung"], correct: 0},
+                {q: "Thể thơ lục bát có luật bằng trắc ở tiếng thứ mấy?", options: ["1,3,5", "2,4,6,8", "Cuối câu", "Đầu câu"], correct: 1},
+                {q: "'Bánh trôi nước' của Hồ Xuân Hương vịnh về cái gì?", options: ["Cái bánh", "Người phụ nữ", "Cảnh đẹp", "Tình yêu"], correct: 1},
+                {q: "Thành ngữ 'Ếch ngồi đáy giếng' nghĩa là?", options: ["Hiểu biết hẹp hòi", "Thông minh", "Dũng cảm", "Chăm chỉ"], correct: 0},
+                {q: "Tác phẩm 'Sông núi nước Nam' được gọi là?", options: ["Hịch", "Cáo", "Bản tuyên ngôn độc lập", "Thơ đường"], correct: 2},
+                {q: "Phó từ đứng trước động từ để chỉ?", options: ["Kết quả", "Mức độ, thời gian", "Hướng", "Khả năng"], correct: 1},
+                {q: "Văn bản 'Mẹ tôi' của Ét-môn-đô đơ A-mi-xi viết dưới dạng?", options: ["Thư", "Nhật ký", "Kịch", "Truyện"], correct: 0},
+                {q: "Câu đặc biệt là câu?", options: ["Có đủ chủ vị", "Không cấu tạo theo mô hình chủ vị", "Câu cảm thán", "Câu hỏi"], correct: 1},
+                {q: "Điệp ngữ có tác dụng gì?", options: ["Làm câu dài ra", "Nhấn mạnh, tạo nhịp điệu", "Làm câu khó hiểu", "Trang trí"], correct: 1},
+                {q: "Văn biểu cảm là văn?", options: ["Kể chuyện", "Bộc lộ tình cảm, cảm xúc", "Chứng minh", "Giải thích"], correct: 1}
+            ],
+            "KHTN": [
+                {q: "Nguyên tử trung hòa về?", options: ["Khối lượng", "Điện", "Kích thước", "Hình dạng"], correct: 1},
+                {q: "Hạt nhân nguyên tử chứa?", options: ["Electron", "Proton và Neutron", "Chỉ Proton", "Chỉ Neutron"], correct: 1},
+                {q: "Tốc độ = ?", options: ["Quãng đường x Thời gian", "Quãng đường / Thời gian", "Thời gian / Quãng đường", "Lực / Diện tích"], correct: 1},
+                {q: "Âm thanh không truyền được trong?", options: ["Chất rắn", "Chất lỏng", "Chất khí", "Chân không"], correct: 3},
+                {q: "Trao đổi chất giúp sinh vật?", options: ["Lớn lên", "Sinh sản", "Tồn tại và phát triển", "Tất cả"], correct: 3},
+                {q: "Quang hợp diễn ra ở bào quan nào?", options: ["Ti thể", "Lục lạp", "Nhân", "Không bào"], correct: 1},
+                {q: "Đơn vị đo tần số là?", options: ["Hertz (Hz)", "Decibel (dB)", "Mét (m)", "Giây (s)"], correct: 0},
+                {q: "Nam châm điện hoạt động khi nào?", options: ["Luôn hoạt động", "Khi có dòng điện chạy qua", "Khi nung nóng", "Khi làm lạnh"], correct: 1},
+                {q: "Cây xanh hô hấp vào lúc nào?", options: ["Chỉ ban ngày", "Chỉ ban đêm", "Suốt ngày đêm", "Khi có ánh sáng"], correct: 2},
+                {q: "Nước là dung môi hòa tan?", options: ["Dầu ăn", "Muối ăn", "Nhựa", "Sắt"], correct: 1}
+            ],
+            "Lịch Sử-Địa Lí": [
+                {q: "Châu lục lạnh nhất là?", options: ["Châu Á", "Châu Phi", "Châu Nam Cực", "Châu Đại Dương"], correct: 2},
+                {q: "Cuộc phát kiến địa lý tìm ra châu Mỹ của ai?", options: ["Colombo", "Magellan", "Vasco da Gama", "Cook"], correct: 0},
+                {q: "Vương triều Hồi giáo Delhi ở đâu?", options: ["Trung Quốc", "Ấn Độ", "Ả Rập", "Thổ Nhĩ Kỳ"], correct: 1},
+                {q: "Lý Thường Kiệt đánh bại quân nào?", options: ["Mông Nguyên", "Nam Hán", "Tống", "Thanh"], correct: 2},
+                {q: "Rừng Amazon nằm ở châu lục nào?", options: ["Bắc Mỹ", "Nam Mỹ", "Châu Phi", "Châu Á"], correct: 1},
+                {q: "Châu Phi có khí hậu?", options: ["Nóng và khô", "Lạnh và ẩm", "Ôn hòa", "Mưa nhiều"], correct: 0},
+                {q: "Kênh đào Suez nối biển nào?", options: ["Địa Trung Hải và Biển Đỏ", "Thái Bình Dương và Đại Tây Dương", "Biển Đen và Biển Trắng", "Không nối biển"], correct: 0},
+                {q: "Văn miếu Quốc Tử Giám thờ ai?", options: ["Phật Thích Ca", "Khổng Tử", "Lão Tử", "Quan Công"], correct: 1},
+                {q: "Thời Lý - Trần, tôn giáo nào thịnh hành nhất?", options: ["Nho giáo", "Phật giáo", "Đạo giáo", "Thiên Chúa giáo"], correct: 1},
+                {q: "Đại Việt sử ký toàn thư là của ai?", options: ["Lê Văn Hưu", "Ngô Sĩ Liên", "Nguyễn Trãi", "Lê Quý Đôn"], correct: 1}
+            ],
+            "Tin Học": [
+                {q: "Phần mềm bảng tính là?", options: ["Microsoft Word", "Microsoft Excel", "PowerPoint", "Paint"], correct: 1},
+                {q: "Hàm tính tổng trong Excel là?", options: ["AVERAGE", "SUM", "MAX", "MIN"], correct: 1},
+                {q: "Mạng xã hội phổ biến?", options: ["Facebook", "Excel", "Calculator", "Notepad"], correct: 0},
+                {q: "Virus máy tính lây lan qua đâu?", options: ["Không khí", "Internet, USB", "Nguồn điện", "Bàn phím"], correct: 1},
+                {q: "Thiết bị ra của máy tính?", options: ["Chuột", "Bàn phím", "Máy in", "Micro"], correct: 2},
+                {q: "Để in đậm văn bản, nhấn?", options: ["Ctrl+B", "Ctrl+I", "Ctrl+U", "Ctrl+E"], correct: 0},
+                {q: "Tác hại của nghiện game?", options: ["Học giỏi hơn", "Mệt mỏi, bỏ bê học tập", "Khỏe mạnh", "Nhiều bạn bè"], correct: 1},
+                {q: "File Excel có đuôi là?", options: [".docx", ".xlsx", ".pptx", ".txt"], correct: 1},
+                {q: "Ô tính (Cell) là giao của?", options: ["Một dòng và một cột", "Hai dòng", "Hai cột", "Trang giấy"], correct: 0},
+                {q: "Sắp xếp dữ liệu giúp gì?", options: ["Dễ tìm kiếm và so sánh", "Làm đẹp", "Xóa dữ liệu", "Tăng dung lượng"], correct: 0}
+            ],
+            "STEM": [
+                {q: "Trồng cây không cần đất gọi là?", options: ["Thổ canh", "Thủy canh", "Canh tác", "Trồng rừng"], correct: 1},
+                {q: "Đèn giao thông có mấy màu chính?", options: ["2", "3", "4", "5"], correct: 1},
+                {q: "Để làm sạch nước đục, ta dùng phương pháp?", options: ["Lọc", "Đun sôi", "Phơi nắng", "Khuấy"], correct: 0},
+                {q: "Cảm biến ánh sáng dùng để?", options: ["Đo nhiệt độ", "Nhận biết sáng/tối", "Đo khoảng cách", "Đo âm thanh"], correct: 1},
+                {q: "Năng lượng gió chuyển thành điện nhờ?", options: ["Pin mặt trời", "Tua bin gió", "Đập thủy điện", "Lò phản ứng"], correct: 1},
+                {q: "Robot dò đường dùng cảm biến gì?", options: ["Hồng ngoại", "Nhiệt", "Mùi", "Vị"], correct: 0},
+                {q: "Khi mắc đèn LED cần chú ý?", options: ["Cực âm dương", "Màu sắc", "Kích thước", "Giá tiền"], correct: 0},
+                {q: "Vật liệu cách âm tốt?", options: ["Sắt", "Bê tông", "Xốp, mút", "Kính"], correct: 2},
+                {q: "Nguyên lý đòn bẩy giúp?", options: ["Tốn sức hơn", "Lợi về lực", "Đi nhanh hơn", "Bay lên"], correct: 1},
+                {q: "Nhà thông minh có thể?", options: ["Tự đi chợ", "Điều khiển đèn bằng giọng nói", "Tự xây nhà", "Biến hình"], correct: 1}
+            ]
+        },
+        "8": {
+            "Toán": [
+                {q: "Hằng đẳng thức (A+B)² = ?", options: ["A²-2AB+B²", "A²+2AB+B²", "A²-B²", "A²+B²"], correct: 1},
+                {q: "Tứ giác có 4 góc vuông là?", options: ["Hình thoi", "Hình bình hành", "Hình chữ nhật", "Hình thang"], correct: 2},
+                {q: "Tổng các góc tứ giác bằng?", options: ["180", "360", "90", "270"], correct: 1},
+                {q: "Phân thức xác định khi mẫu thức?", options: ["Bằng 0", "Khác 0", "Lớn hơn 0", "Nhỏ hơn 0"], correct: 1},
+                {q: "Hình bình hành có hai đường chéo?", options: ["Bằng nhau", "Vuông góc", "Cắt nhau tại trung điểm mỗi đường", "Không cắt nhau"], correct: 2},
+                {q: "Tam giác đồng dạng thì?", options: ["Cạnh bằng nhau", "Góc tương ứng bằng nhau", "Diện tích bằng nhau", "Chu vi bằng nhau"], correct: 1},
+                {q: "Diện tích hình chữ nhật?", options: ["Dài + Rộng", "Dài x Rộng", "(Dài + Rộng) x 2", "Dài x Rộng / 2"], correct: 1},
+                {q: "Phương trình bậc nhất một ẩn có dạng?", options: ["ax+b=0 (a khác 0)", "ax^2+b=0", "0x+b=0", "ax+by=c"], correct: 0},
+                {q: "Định lý Talet liên quan đến?", options: ["Tam giác vuông", "Đoạn thẳng tỉ lệ", "Đường tròn", "Góc"], correct: 1},
+                {q: "Hình chóp tứ giác đều có đáy là?", options: ["Tam giác", "Hình vuông", "Hình tròn", "Hình chữ nhật"], correct: 1}
+            ],
+            "Ngữ Văn": [
+                {q: "Tác giả 'Lão Hạc'?", options: ["Nam Cao", "Ngô Tất Tố", "Thanh Tịnh", "Nguyên Hồng"], correct: 0},
+                {q: "Văn bản 'Tôi đi học' thể loại gì?", options: ["Tiểu thuyết", "Truyện ngắn", "Kịch", "Thơ"], correct: 1},
+                {q: "'Tức nước vỡ bờ' trích từ tác phẩm nào?", options: ["Lão Hạc", "Tắt đèn", "Bỉ vỏ", "Số đỏ"], correct: 1},
+                {q: "Trường từ vựng là?", options: ["Các từ cùng nghĩa", "Các từ trái nghĩa", "Các từ có nét chung về nghĩa", "Từ mượn"], correct: 2},
+                {q: "Tác phẩm 'Chiếu dời đô' của ai?", options: ["Lý Công Uẩn", "Trần Quốc Tuấn", "Quang Trung", "Nguyễn Trãi"], correct: 0},
+                {q: "Câu ghép là câu?", options: ["Có 1 cụm C-V", "Có 2 cụm C-V trở lên không bao chứa nhau", "Câu hỏi", "Câu cảm"], correct: 1},
+                {q: "Ông Giuốc-đanh là nhân vật trong vở kịch nào?", options: ["Trưởng giả học làm sang", "Romeo và Juliet", "Vũ Như Tô", "Hồn Trương Ba"], correct: 0},
+                {q: "Nói giảm nói tránh giúp?", options: ["Tăng sức gợi hình", "Tránh cảm giác đau buồn, thô tục", "Nhấn mạnh", "Gây cười"], correct: 1},
+                {q: "Bài thơ 'Ông đồ' của ai?", options: ["Vũ Đình Liên", "Tế Hanh", "Xuân Diệu", "Huy Cận"], correct: 0},
+                {q: "'Hịch tướng sĩ' viết vào thời nào?", options: ["Chống Tống", "Chống Mông - Nguyên", "Chống Pháp", "Chống Mỹ"], correct: 1}
+            ],
+            "KHTN": [
+                {q: "Mol là lượng chất chứa bao nhiêu hạt?", options: ["6,022 x 10^23", "3,14", "1000", "1 triệu"], correct: 0},
+                {q: "Công thức tính khối lượng m = ?", options: ["n/M", "n.M", "M/n", "n+M"], correct: 1},
+                {q: "Định luật bảo toàn khối lượng?", options: ["m trước > m sau", "m trước < m sau", "m trước = m sau", "Không bằng nhau"], correct: 2},
+                {q: "Oxit là hợp chất của 2 nguyên tố, trong đó có?", options: ["Oxy", "Hidro", "Cacbon", "Nitơ"], correct: 0},
+                {q: "Máu gồm huyết tương và?", options: ["Bạch cầu", "Hồng cầu", "Tiểu cầu", "Các tế bào máu"], correct: 3},
+                {q: "Áp suất chất lỏng phụ thuộc vào?", options: ["Độ sâu và trọng lượng riêng", "Diện tích đáy", "Thể tích", "Màu sắc"], correct: 0},
+                {q: "Lực đẩy Ác-si-mét có hướng?", options: ["Thẳng đứng từ trên xuống", "Thẳng đứng từ dưới lên", "Ngang", "Xiên"], correct: 1},
+                {q: "Đơn vị của công suất?", options: ["Jun (J)", "Oát (W)", "Newton (N)", "Mét (m)"], correct: 1},
+                {q: "Cơ quan lọc máu chủ yếu là?", options: ["Tim", "Gan", "Thận", "Phổi"], correct: 2},
+                {q: "Phản xạ không điều kiện là?", options: ["Bẩm sinh", "Học tập mới có", "Dễ mất đi", "Do tập luyện"], correct: 0}
+            ],
+            "Lịch Sử-Địa Lí": [
+                {q: "Cách mạng công nghiệp lần 1 bắt đầu ở?", options: ["Pháp", "Mỹ", "Anh", "Đức"], correct: 2},
+                {q: "Phong trào Cần Vương do ai phát động?", options: ["Hàm Nghi và Tôn Thất Thuyết", "Phan Đình Phùng", "Hoàng Hoa Thám", "Phan Bội Châu"], correct: 0},
+                {q: "Đỉnh núi cao nhất Việt Nam?", options: ["Fansipan", "Ngọc Linh", "Tây Côn Lĩnh", "Bạch Mã"], correct: 0},
+                {q: "Nước ta có khí hậu?", options: ["Nhiệt đới ẩm gió mùa", "Ôn đới", "Hàn đới", "Hoang mạc"], correct: 0},
+                {q: "Sông ngòi nước ta chảy theo 2 hướng chính?", options: ["Tây Bắc-Đông Nam và Vòng cung", "Bắc-Nam", "Đông-Tây", "Nam-Bắc"], correct: 0},
+                {q: "Đất feralit có màu gì đặc trưng?", options: ["Đen", "Đỏ vàng", "Xám", "Trắng"], correct: 1},
+                {q: "Cuộc khai thác thuộc địa lần 1 của Pháp tập trung vào?", options: ["Công nghiệp nặng", "Khai thác mỏ và giao thông", "Giáo dục", "Y tế"], correct: 1},
+                {q: "Nguyễn Ái Quốc ra đi tìm đường cứu nước năm nào?", options: ["1911", "1930", "1945", "1890"], correct: 0},
+                {q: "Chiến tranh thế giới thứ nhất nổ ra năm nào?", options: ["1914", "1939", "1945", "1918"], correct: 0},
+                {q: "Vùng biển Việt Nam là một bộ phận của?", options: ["Biển Đông", "Thái Bình Dương", "Ấn Độ Dương", "Đại Tây Dương"], correct: 0}
+            ],
+            "Tin Học": [
+                {q: "Biến trong lập trình dùng để?", options: ["Lưu trữ dữ liệu", "Xóa dữ liệu", "In ra giấy", "Kết nối mạng"], correct: 0},
+                {q: "Câu lệnh lặp xác định số lần trong Scratch/Python?", options: ["Repeat / For", "If...Then", "Print", "Input"], correct: 0},
+                {q: "Điều kiện trong câu lệnh rẽ nhánh trả về giá trị?", options: ["Đúng hoặc Sai", "Số nguyên", "Chuỗi kí tự", "Hình ảnh"], correct: 0},
+                {q: "Để tìm chính xác cụm từ trên Google, dùng dấu?", options: ["Ngoặc đơn", "Ngoặc kép \" \"", "Dấu cộng", "Dấu trừ"], correct: 1},
+                {q: "Đạo đức trong môi trường số là?", options: ["Tôn trọng bản quyền, không bắt nạt", "Hack nick người khác", "Phát tán tin giả", "Chửi bới"], correct: 0},
+                {q: "Phần mềm chỉnh sửa ảnh?", options: ["Photoshop", "Excel", "Word", "Chrome"], correct: 0},
+                {q: "Thuật toán là?", options: ["Dãy các bước giải quyết vấn đề", "Một bức tranh", "Một bài hát", "Một cái máy"], correct: 0},
+                {q: "Bug trong lập trình là gì?", options: ["Con bọ", "Lỗi chương trình", "Tính năng mới", "Virus"], correct: 1},
+                {q: "Input của bài toán giải phương trình ax+b=0 là?", options: ["a và b", "x", "Kết quả", "Máy tính"], correct: 0},
+                {q: "Lợi ích của làm việc nhóm online?", options: ["Chia sẻ dữ liệu dễ dàng, không giới hạn khoảng cách", "Tốn tiền", "Mất thời gian", "Khó nói chuyện"], correct: 0}
+            ],
+            "STEM": [
+                {q: "Mạch điện Arduino là?", options: ["Mạch vi điều khiển", "Mạch đèn LED", "Pin", "Động cơ"], correct: 0},
+                {q: "Trong mạch điện, dây đỏ thường là?", options: ["Dây dương (+)", "Dây âm (-)", "Dây đất", "Dây tín hiệu"], correct: 0},
+                {q: "Cảm biến siêu âm đo gì?", options: ["Khoảng cách", "Nhiệt độ", "Ánh sáng", "Màu sắc"], correct: 0},
+                {q: "Cánh tay robot hoạt động nhờ?", options: ["Động cơ Servo/Bước", "Dây chun", "Gió", "Nước"], correct: 0},
+                {q: "In 3D dùng nguyên liệu gì phổ biến?", options: ["Nhựa in (PLA, ABS)", "Giấy", "Gỗ", "Vải"], correct: 0},
+                {q: "Nguyên lý máy thủy lực dựa vào định luật?", options: ["Pascal", "Newton", "Ohm", "Archimedes"], correct: 0},
+                {q: "Nhà kính giúp gì cho cây trồng?", options: ["Kiểm soát nhiệt độ, độ ẩm", "Làm đẹp", "Chống trộm", "Tưới nước"], correct: 0},
+                {q: "Xe chạy bằng năng lượng mặt trời cần có?", options: ["Tấm pin mặt trời", "Bình xăng", "Cánh buồm", "Lò than"], correct: 0},
+                {q: "IoT (Internet vạn vật) là gì?", options: ["Vạn vật kết nối Internet", "Trò chơi", "Phần mềm", "Máy tính"], correct: 0},
+                {q: "Lợi ích của tưới nhỏ giọt?", options: ["Tiết kiệm nước", "Tốn nước", "Làm úng cây", "Cây chết"], correct: 0}
+            ]
+        },
+        "9": {
+            "Toán": [
+                {q: "Căn thức có nghĩa khi biểu thức dưới dấu căn?", options: ["< 0", "> 0", ">= 0", "Khác 0"], correct: 2},
+                {q: "Hàm số y = ax + b đồng biến khi?", options: ["a > 0", "a < 0", "a = 0", "b > 0"], correct: 0},
+                {q: "Đồ thị hàm số y = ax² là?", options: ["Đường thẳng", "Parabol", "Hyperbol", "Đường tròn"], correct: 1},
+                {q: "Phương trình bậc 2 có nghiệm kép khi Delta?", options: ["> 0", "< 0", "= 0", "Khác 0"], correct: 2},
+                {q: "Góc nội tiếp chắn nửa đường tròn là?", options: ["Góc nhọn", "Góc vuông", "Góc tù", "Góc bẹt"], correct: 1},
+                {q: "Hệ thức lượng: h² = ?", options: ["b'.c'", "a.b", "b.c", "c²"], correct: 0},
+                {q: "Tứ giác nội tiếp có tổng hai góc đối bằng?", options: ["90", "180", "360", "100"], correct: 1},
+                {q: "Diện tích hình tròn?", options: ["2.pi.R", "pi.R²", "4.pi.R", "pi.d"], correct: 1},
+                {q: "Giải hệ phương trình bằng phương pháp?", options: ["Thế và Cộng đại số", "Vẽ hình", "Đo đạc", "Đoán"], correct: 0},
+                {q: "Độ dài đường tròn (Chu vi) công thức là?", options: ["2.pi.R", "pi.R²", "R²", "4.pi"], correct: 0}
+            ],
+            "Ngữ Văn": [
+                {q: "Truyện Kiều của ai?", options: ["Nguyễn Du", "Nguyễn Trãi", "Nguyễn Khuyến", "Tố Hữu"], correct: 0},
+                {q: "'Đồng chí' của Chính Hữu nói về?", options: ["Tình đồng đội", "Tình mẹ con", "Tình yêu", "Tình bà cháu"], correct: 0},
+                {q: "'Bài thơ về tiểu đội xe không kính' của ai?", options: ["Phạm Tiến Duật", "Lê Anh Xuân", "Viễn Phương", "Hữu Thỉnh"], correct: 0},
+                {q: "Nhân vật ông Hai trong truyện 'Làng'?", options: ["Yêu làng, yêu nước", "Ghét làng", "Thờ ơ", "Phản bội"], correct: 0},
+                {q: "Chiếc lược ngà là kỉ vật của ai?", options: ["Ông Sáu tặng bé Thu", "Bé Thu tặng ba", "Bác Ba tặng Thu", "Mẹ tặng Thu"], correct: 0},
+                {q: "Khởi ngữ đứng ở đâu?", options: ["Trước chủ ngữ", "Sau chủ ngữ", "Cuối câu", "Giữa câu"], correct: 0},
+                {q: "Các phương châm hội thoại có mấy loại?", options: ["3", "4", "5", "6"], correct: 2},
+                {q: "Mùa xuân nho nhỏ của ai?", options: ["Thanh Hải", "Mùa xuân", "Viễn Phương", "Y Phương"], correct: 0},
+                {q: "Nghệ thuật chính trong 'Viếng lăng Bác'?", options: ["Ẩn dụ, điệp ngữ", "So sánh", "Cường điệu", "Liệt kê"], correct: 0},
+                {q: "Văn nghị luận xã hội bàn về?", options: ["Vấn đề xã hội, tư tưởng đạo lí", "Tác phẩm văn học", "Kể chuyện", "Miêu tả"], correct: 0}
+            ],
+            "KHTN": [
+                {q: "Định luật Ôm: I = ?", options: ["U.R", "U/R", "R/U", "U+R"], correct: 1},
+                {q: "Điện trở dây dẫn phụ thuộc vào?", options: ["Chiều dài, tiết diện, vật liệu", "Màu sắc", "Độ cứng", "Khối lượng"], correct: 0},
+                {q: "Hiện tượng khúc xạ ánh sáng là?", options: ["Tia sáng bị gãy khúc khi qua mặt phân cách", "Tia sáng bật lại", "Tia sáng biến mất", "Tia sáng đổi màu"], correct: 0},
+                {q: "Thấu kính hội tụ có đặc điểm?", options: ["Phần rìa mỏng hơn phần giữa", "Phần rìa dày hơn", "Hai mặt phẳng", "Lõm 2 mặt"], correct: 0},
+                {q: "Kim loại dẫn điện tốt nhất?", options: ["Bạc", "Đồng", "Vàng", "Nhôm"], correct: 0},
+                {q: "Metan (CH4) có nhiều trong?", options: ["Khí thiên nhiên, khí bùn ao", "Nước biển", "Đá vôi", "Cát"], correct: 0},
+                {q: "Rượu Etylic có công thức?", options: ["C2H5OH", "CH3COOH", "C6H12O6", "CH4"], correct: 0},
+                {q: "Axit Axetic là thành phần chính của?", options: ["Giấm ăn", "Rượu", "Muối", "Đường"], correct: 0},
+                {q: "Di truyền học do ai đặt nền móng?", options: ["Menden", "Darwin", "Pasteur", "Newton"], correct: 0},
+                {q: "ADN chứa thông tin gì?", options: ["Di truyền", "Dinh dưỡng", "Năng lượng", "Cảm xúc"], correct: 0}
+            ],
+            "Lịch Sử-Địa Lí": [
+                {q: "Việt Nam gia nhập ASEAN năm nào?", options: ["1995", "1990", "2000", "1986"], correct: 0},
+                {q: "Chiến dịch Hồ Chí Minh toàn thắng ngày?", options: ["30/4/1975", "1/5/1975", "7/5/1954", "2/9/1945"], correct: 0},
+                {q: "Đảng Cộng sản Việt Nam ra đời năm nào?", options: ["1930", "1945", "1954", "1975"], correct: 0},
+                {q: "Phong trào Đồng Khởi (1960) nổ ra ở đâu?", options: ["Bến Tre", "Sài Gòn", "Hà Nội", "Huế"], correct: 0},
+                {q: "Vùng chuyên canh cây công nghiệp lớn nhất?", options: ["Đông Nam Bộ", "Tây Nguyên", "ĐBSCL", "Trung du Bắc Bộ"], correct: 0},
+                {q: "Vựa lúa lớn nhất nước ta?", options: ["Đồng bằng sông Cửu Long", "Đồng bằng sông Hồng", "Duyên hải miền Trung", "Tây Nguyên"], correct: 0},
+                {q: "Biển Đông có tài nguyên khoáng sản gì quan trọng?", options: ["Dầu khí", "Than", "Sắt", "Vàng"], correct: 0},
+                {q: "Liên Hợp Quốc thành lập năm?", options: ["1945", "1918", "1939", "1990"], correct: 0},
+                {q: "Chiến tranh lạnh kết thúc năm nào?", options: ["1989 (Manta) / 1991 (LX tan rã)", "1975", "2000", "1945"], correct: 0},
+                {q: "Đảo lớn nhất Việt Nam?", options: ["Phú Quốc", "Cát Bà", "Côn Đảo", "Lý Sơn"], correct: 0}
+            ],
+            "Tin Học": [
+                {q: "Virus máy tính là?", options: ["Đoạn mã độc hại", "Vi khuẩn", "Bụi bẩn", "Phần cứng hỏng"], correct: 0},
+                {q: "Phần mềm trình chiếu là?", options: ["PowerPoint", "Word", "Excel", "Pascal"], correct: 0},
+                {q: "Dịch vụ lưu trữ đám mây?", options: ["Google Drive, OneDrive", "USB", "Ổ cứng", "CD"], correct: 0},
+                {q: "Ngôn ngữ lập trình bậc cao?", options: ["Python, C++", "Mã nhị phân", "Hợp ngữ", "Tiếng Anh"], correct: 0},
+                {q: "Để tạo hiệu ứng chuyển trang trong PowerPoint?", options: ["Transitions", "Animations", "Insert", "Design"], correct: 0},
+                {q: "Hành vi đúng trên mạng?", options: ["Lịch sự, tôn trọng", "Chửi bới", "Lừa đảo", "Spam"], correct: 0},
+                {q: "Thiết bị kết nối mạng?", options: ["Modem, Router", "Máy in", "Màn hình", "Loa"], correct: 0},
+                {q: "Đa phương tiện là gì?", options: ["Kết hợp văn bản, âm thanh, hình ảnh, video", "Chỉ có chữ", "Chỉ có hình", "Chỉ có nhạc"], correct: 0},
+                {q: "Cơ sở dữ liệu giúp?", options: ["Lưu trữ và quản lý dữ liệu có hệ thống", "Xóa dữ liệu", "Chơi game", "Vẽ hình"], correct: 0},
+                {q: "IoT ứng dụng trong?", options: ["Nhà thông minh, Nông nghiệp thông minh", "Viết tay", "Nấu ăn thủ công", "Đi bộ"], correct: 0}
+            ],
+            "STEM": [
+                {q: "Máy phát điện hoạt động dựa trên?", options: ["Cảm ứng điện từ", "Quang điện", "Hóa học", "Nhiệt năng"], correct: 0},
+                {q: "Robot thám hiểm sao Hỏa cần gì?", options: ["Tự hành, pin mặt trời, bền bỉ", "Người lái", "Xăng dầu", "Cánh"], correct: 0},
+                {q: "Nguyên lý máy bay bay lên được?", options: ["Khí động học (Lực nâng)", "Lực đẩy Ác-si-mét", "Lực đàn hồi", "Lực ma sát"], correct: 0},
+                {q: "Hệ thống tưới tự động dùng cảm biến gì?", options: ["Độ ẩm đất", "Âm thanh", "Màu sắc", "Chuyển động"], correct: 0},
+                {q: "Để tiết kiệm điện trong nhà nên dùng?", options: ["Đèn LED, thiết bị Inverter", "Đèn sợi đốt", "Máy cũ", "Bật điện 24/24"], correct: 0},
+                {q: "Thực tế ảo (VR) dùng để?", options: ["Mô phỏng môi trường 3D", "Nghe nhạc", "Gõ văn bản", "Nấu ăn"], correct: 0},
+                {q: "Lập trình cho Arduino thường dùng ngôn ngữ?", options: ["C/C++", "HTML", "CSS", "SQL"], correct: 0},
+                {q: "Pin chanh (Fruit Battery) tạo ra điện từ?", options: ["Phản ứng hóa học", "Nhiệt độ", "Ánh sáng", "Gió"], correct: 0},
+                {q: "Mô hình ADN có dạng?", options: ["Xoắn kép", "Thẳng", "Tròn", "Vuông"], correct: 0},
+                {q: "Kỹ năng quan trọng trong STEM?", options: ["Giải quyết vấn đề, sáng tạo, làm việc nhóm", "Học thuộc lòng", "Chép bài", "Ngủ"], correct: 0}
+            ]
+        }
+    };
+
+    // DỮ LIỆU DỰ PHÒNG (Nếu thiếu)
+    const fallbackQuestions = [
+        {q: "1 + 1 = ?", options: ["2", "3", "4", "5"], correct: 0},
+        {q: "Mặt trời mọc hướng nào?", options: ["Đông", "Tây", "Nam", "Bắc"], correct: 0},
+        // Thêm 8 câu nữa cho đủ 10 nếu cần
+    ];
+
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let studentInfo = { name: "", class: "", subject: "" };
+
+    function startGame() {
+        const name = document.getElementById('studentName').value;
+        const className = document.getElementById('studentClass').value;
+        const grade = document.getElementById('gradeSelect').value;
+        const subject = document.getElementById('subjectSelect').value;
+
+        if (!name || !className) {
+            alert("Bạn chưa nhập tên hoặc lớp kìa!");
+            return;
+        }
+
+        studentInfo = { name, class: className, subject };
+
+        // Lấy dữ liệu câu hỏi
+        if (database[grade] && database[grade][subject]) {
+            currentQuestions = database[grade][subject];
+        } else {
+            alert("Dữ liệu đang cập nhật. Dùng câu hỏi mẫu nhé!");
+            currentQuestions = fallbackQuestions; // Cần bổ sung cho đủ 10 câu ở đây nếu muốn
+            // Hack tạm cho đủ 10 câu mẫu giống nhau nếu không tìm thấy data
+            while(currentQuestions.length < 10) {
+                 currentQuestions.push({q: "Câu hỏi mẫu bổ sung", options: ["A", "B", "C", "D"], correct: 0});
+            }
+        }
+
+        // Reset game
+        score = 0;
+        currentQuestionIndex = 0;
+        
+        // Hiển thị UI
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        
+        document.getElementById('quiz-subject').innerText = `Môn: ${subject} - Khối ${grade}`;
+        document.getElementById('current-score').innerText = score;
+        
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const qData = currentQuestions[currentQuestionIndex];
+        document.getElementById('current-q-num').innerText = currentQuestionIndex + 1;
+        document.getElementById('question-text').innerText = qData.q;
+        
+        const optionsDiv = document.getElementById('options-container');
+        optionsDiv.innerHTML = ''; 
+
+        qData.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIndex) {
+        const correctIndex = currentQuestions[currentQuestionIndex].correct;
+        
+        if (selectedIndex === correctIndex) {
+            score += 10; // CỘNG 10 ĐIỂM
+            document.getElementById('current-score').innerText = score;
+            // Hiệu ứng đúng (nháy xanh - nâng cao, ở đây làm đơn giản)
+        } else {
+            // Hiệu ứng sai
+            alert(`Sai rồi! Đáp án đúng là: ${currentQuestions[currentQuestionIndex].options[correctIndex]}`);
+        }
+
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < currentQuestions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        
+        document.getElementById('final-score').innerText = score;
+        
+        // ĐIỀU KIỆN ĐẬU: >= 50 ĐIỂM
+        if (score >= 50) {
+            document.getElementById('certificate').classList.remove('hidden');
+            document.getElementById('fail-msg').classList.add('hidden');
+            
+            document.getElementById('cert-student-name').innerText = studentInfo.name;
+            document.getElementById('cert-student-class').innerText = studentInfo.class;
+            document.getElementById('cert-subject').innerText = studentInfo.subject.toUpperCase();
+            
+            const today = new Date();
+            document.getElementById('cert-date').innerText = `${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`;
+        } else {
+            document.getElementById('certificate').classList.add('hidden');
+            document.getElementById('fail-msg').classList.remove('hidden');
+        }
+    }
+</script>
+
+</body>
+</html>
